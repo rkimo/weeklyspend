@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Weekly Spend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#EDF1EA; --card:#FFFFFF; --ink:#222A2C; --muted:#6E7A73;
+    --line:#E3E8DF; --track:#E2E8DD; --good:#2F7D5B; --good-soft:#E4F1E8;
+    --over:#CF5A39; --over-soft:#FAE7E0;
+    --shadow:0 1px 2px rgba(34,42,44,.04), 0 8px 24px rgba(34,42,44,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+    line-height:1.45; max-width:480px; margin:0 auto; min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .num{font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+  .nav{display:flex;align-items:center;gap:6px;}
+  .arrow{border:1px solid var(--line);background:var(--card);color:var(--muted);width:32px;height:32px;border-radius:10px;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;}
+  .arrow:disabled{opacity:.35;}
+  .arrow:active{transform:scale(.95);}
+  .range{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;text-align:center;min-width:104px;}
+  .gear{border:1px solid var(--line);background:var(--card);color:var(--muted);width:36px;height:36px;border-radius:11px;font-size:17px;cursor:pointer;flex:none;}
+  .gear:active{transform:scale(.95);}
+
+  .hero{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .hero-label{font-size:13px;color:var(--muted);font-weight:500;}
+  .hero-amount{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:50px;letter-spacing:-.025em;line-height:1.02;margin:3px 0 16px;transition:color .25s;}
+  .hero.good .hero-amount{color:var(--good);}
+  .hero.over .hero-amount{color:var(--over);}
+  .meter{height:11px;border-radius:999px;background:var(--track);overflow:hidden;}
+  .meter-fill{height:100%;width:0%;border-radius:999px;background:var(--good);transition:width .4s cubic-bezier(.22,1,.36,1),background .25s;}
+  .hero.over .meter-fill{background:var(--over);}
+  .meter-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:9px;}
+  .meter-row .num{color:var(--ink);font-weight:500;}
+
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
+  .day{background:var(--card);border:1.5px solid var(--card);border-radius:13px;padding:9px 2px 8px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .08s;}
+  .day:active{transform:scale(.97);}
+  .day.sel{border-color:var(--ink);}
+  .day.today .dl{color:var(--good);}
+  .dl{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:var(--muted);}
+  .dv{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;margin-top:3px;color:var(--good);}
+  .dv.over{color:var(--over);}
+
+  .daycard{background:var(--card);border-radius:18px;padding:16px 16px 6px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .dc-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;}
+  .dc-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;}
+  .dc-budget{font-size:12.5px;color:var(--muted);}
+  .dc-left{font-size:13px;font-weight:500;margin-bottom:13px;}
+  .dc-left.good{color:var(--good);} .dc-left.over{color:var(--over);}
+  .dc-left .num{font-weight:600;}
+
+  .entry{display:flex;gap:8px;margin-bottom:8px;}
+  .amount-wrap{flex:1;display:flex;align-items:center;background:#F7F9F5;border:1px solid var(--line);border-radius:13px;padding:0 13px;transition:border-color .15s;}
+  .amount-wrap:focus-within{border-color:var(--good);background:#fff;}
+  .amount-wrap .sign{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--muted);font-size:20px;}
+  #amount{border:0;outline:0;background:transparent;width:100%;padding:13px 8px;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:20px;color:var(--ink);}
+  #amount::placeholder{color:#C2CBBF;}
+  .add{border:0;background:var(--ink);color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:15px;padding:0 20px;border-radius:13px;cursor:pointer;transition:transform .08s,opacity .15s;}
+  .add:active{transform:scale(.96);} .add:disabled{opacity:.4;}
+  .note-wrap{display:flex;align-items:center;background:#F7F9F5;border:1px solid var(--line);border-radius:13px;padding:0 13px;margin-bottom:12px;}
+  #note{width:100%;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink);padding:11px 4px;}
+  #note::placeholder{color:var(--muted);}
+
+  ul{list-style:none;margin:0;padding:0;}
+  li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);animation:pop .26s cubic-bezier(.22,1,.36,1);}
+  @keyframes pop{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+  .li-note{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .li-note.empty{color:var(--muted);}
+  .li-amt{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;}
+  .del{border:0;background:transparent;color:#C2CBBF;font-size:19px;line-height:1;cursor:pointer;padding:2px 4px;}
+  .del:active{color:var(--over);}
+  .empty-day{color:var(--muted);font-size:14px;padding:14px 2px 16px;border-top:1px solid var(--line);}
+
+  .sheet-bg{position:fixed;inset:0;background:rgba(34,42,44,.32);display:none;align-items:flex-end;justify-content:center;z-index:10;}
+  .sheet-bg.open{display:flex;}
+  .sheet{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);animation:rise .25s cubic-bezier(.22,1,.36,1);max-height:88vh;overflow:auto;}
+  @keyframes rise{from{transform:translateY(100%);}to{transform:none;}}
+  .sheet h2{font-family:'Space Grotesk',sans-serif;font-size:17px;margin:0 0 3px;}
+  .sheet p{font-size:13px;color:var(--muted);margin:0 0 16px;}
+  .brow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);}
+  .brow:first-of-type{border-top:0;}
+  .brow label{font-size:15px;font-weight:500;}
+  .brow .bw{display:flex;align-items:center;background:#F7F9F5;border:1px solid var(--line);border-radius:11px;padding:0 11px;width:120px;}
+  .brow .bw .sign{color:var(--muted);font-family:'Space Grotesk',sans-serif;}
+  .brow input{border:0;outline:0;background:transparent;width:100%;text-align:right;padding:9px 4px;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;}
+  .sheet .save{width:100%;justify-content:center;display:flex;padding:14px;margin-top:16px;}
+  .ghost{width:100%;justify-content:center;display:flex;padding:13px;margin-top:9px;background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;border-radius:13px;cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;}
+  .wtotal{font-size:12.5px;color:var(--muted);text-align:right;margin-top:10px;}
+  .wtotal b{color:var(--ink);font-family:'Space Grotesk',sans-serif;}
+
+  .url-wrap{display:flex;align-items:center;background:#F7F9F5;border:1px solid var(--line);border-radius:11px;padding:0 11px;margin:6px 0 0;}
+  .url-wrap input{border:0;outline:0;background:transparent;width:100%;padding:11px 4px;font-size:13px;color:var(--ink);}
+  .msg{font-size:13px;text-align:center;margin-top:12px;min-height:18px;}
+  .msg.ok{color:var(--good);} .msg.err{color:var(--over);}
+  .hint{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5;}
+
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+  <header>
+    <button class="gear" id="gear" aria-label="Edit budgets">⚙</button>
+    <div class="nav">
+      <button class="arrow" id="prev" aria-label="Previous week">‹</button>
+      <div class="range num" id="range">—</div>
+      <button class="arrow" id="next" aria-label="Next week">›</button>
+    </div>
+    <div style="width:36px;flex:none;"></div>
+  </header>
+
+  <section class="hero good" id="hero">
+    <div class="hero-label" id="heroLabel">Left this week</div>
+    <div class="hero-amount num" id="heroAmount">$0</div>
+    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-row">
+      <span><span class="num" id="wSpent">$0</span> spent</span>
+      <span>of <span class="num" id="wBudget">$0</span></span>
+    </div>
+  </section>
+
+  <div class="days" id="days"></div>
+
+  <section class="daycard">
+    <div class="dc-top">
+      <div class="dc-name" id="dcName">Day</div>
+      <div class="dc-budget" id="dcBudget">Budget $0</div>
+    </div>
+    <div class="dc-left good" id="dcLeft">—</div>
+    <div class="entry">
+      <div class="amount-wrap"><span class="sign">$</span><input id="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount" /></div>
+      <button class="add" id="addBtn" disabled>Add</button>
+    </div>
+    <div class="note-wrap"><input id="note" placeholder="What was it? (optional)" aria-label="Note" /></div>
+    <ul id="list"></ul>
+    <div class="empty-day" id="emptyDay">No spending logged for this day yet.</div>
+  </section>
+
+  <!-- budgets sheet -->
+  <div class="sheet-bg" id="sheetBg">
+    <div class="sheet" role="dialog" aria-label="Daily budgets">
+      <h2>Daily budgets</h2>
+      <p>Set how much you can spend each day. These carry over every week.</p>
+      <div id="brows"></div>
+      <div class="wtotal">Weekly total: <b id="wtotalLabel">$0</b></div>
+      <button class="add save" id="bSave">Save budgets</button>
+      <button class="ghost" id="backupBtn">Back up / export</button>
+    </div>
+  </div>
+
+  <!-- backup sheet -->
+  <div class="sheet-bg" id="expBg">
+    <div class="sheet" role="dialog" aria-label="Back up data">
+      <h2>Back up your spending</h2>
+      <p>Save a copy to your phone, or send it to a Google Sheet.</p>
+      <button class="add save" id="csvBtn" style="margin-top:0;">Save as CSV file</button>
+
+      <div id="gsSetup" style="display:none;">
+        <div class="hint" style="margin-bottom:2px;">Paste your Google Sheets web app link (one-time):</div>
+        <div class="url-wrap"><input id="gsUrl" placeholder="https://script.google.com/…/exec" /></div>
+        <button class="ghost" id="gsSaveUrl">Save link</button>
+      </div>
+
+      <div id="gsReady" style="display:none;">
+        <button class="add save" id="gsSend">Send to Google Sheets</button>
+        <button class="ghost" id="gsChange">Change Sheets link</button>
+      </div>
+
+      <div class="msg" id="gsMsg"></div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="weeklyspend_v2";
+  var DAYS_FULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  var DAYS_SHORT=["M","T","W","T","F","S","S"];
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function load(){ try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;} }
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+
+  var state=load()||{ budgets:[30,30,30,30,90,250,44], weeks:{}, sheetUrl:"" };
+  if(typeof state.sheetUrl!=="string") state.sheetUrl="";
+  var offset=0, selDay=null;
+
+  function startOfWeek(d){var x=new Date(d);var day=(x.getDay()+6)%7;x.setHours(0,0,0,0);x.setDate(x.getDate()-day);return x;}
+  function curMonday(){var m=startOfWeek(new Date());m.setDate(m.getDate()+offset*7);return m;}
+  function wkKey(m){return m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")+"-"+String(m.getDate()).padStart(2,"0");}
+  function week(){var k=wkKey(curMonday());if(!state.weeks[k])state.weeks[k]={entries:[]};return state.weeks[k];}
+  function fmtRange(m){var e=new Date(m);e.setDate(e.getDate()+6);var a=MON[m.getMonth()]+" "+m.getDate();var b=(m.getMonth()===e.getMonth()?"":MON[e.getMonth()]+" ")+e.getDate();return a+" – "+b;}
+  function money(n){var neg=n<0,v=Math.abs(n);var s="$"+v.toLocaleString("en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});return neg?"−"+s:s;}
+  function parseAmt(v){var n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isNaN(n)?0:Math.round(n*100)/100;}
+
+  function dayEntries(d){return week().entries.filter(function(e){return e.day===d;});}
+  function dayTotal(d){return dayEntries(d).reduce(function(s,e){return s+e.amount;},0);}
+  function weekBudget(){return state.budgets.reduce(function(s,b){return s+b;},0);}
+  function weekSpent(){return week().entries.reduce(function(s,e){return s+e.amount;},0);}
+
+  var el=function(id){return document.getElementById(id);};
+  var amount=el("amount"),note=el("note"),addBtn=el("addBtn");
+  function todayIndex(){return (new Date().getDay()+6)%7;}
+
+  function render(){
+    var m=curMonday();
+    el("range").textContent=fmtRange(m);
+    el("next").disabled=offset>=0;
+
+    var wb=weekBudget(), ws=weekSpent(), wleft=wb-ws;
+    var pct=wb>0?Math.min(100,(ws/wb)*100):0, over=wleft<0;
+    el("hero").className="hero "+(over?"over":"good");
+    el("heroLabel").textContent=over?"Over budget this week":"Left this week";
+    el("heroAmount").textContent=money(wleft);
+    el("meterFill").style.width=pct+"%";
+    el("wSpent").textContent=money(ws);
+    el("wBudget").textContent=money(wb);
+
+    if(selDay===null) selDay=offset===0?todayIndex():0;
+
+    var days=el("days"); days.innerHTML="";
+    for(var i=0;i<7;i++){(function(i){
+      var rem=state.budgets[i]-dayTotal(i);
+      var d=document.createElement("div");
+      d.className="day"+(i===selDay?" sel":"")+(offset===0&&i===todayIndex()?" today":"");
+      d.innerHTML='<div class="dl">'+DAYS_SHORT[i]+'</div><div class="dv'+(rem<0?" over":"")+'">'+money(rem)+'</div>';
+      d.addEventListener("click",function(){selDay=i;render();});
+      days.appendChild(d);
+    })(i);}
+
+    var b=state.budgets[selDay], spent=dayTotal(selDay), left=b-spent, dover=left<0;
+    el("dcName").textContent=DAYS_FULL[selDay];
+    el("dcBudget").textContent="Budget "+money(b);
+    var dl=el("dcLeft"); dl.className="dc-left "+(dover?"over":"good");
+    dl.innerHTML=dover?'Over by <span class="num">'+money(-left)+'</span> today':'<span class="num">'+money(left)+'</span> left today';
+
+    var list=el("list"); list.innerHTML="";
+    var ents=dayEntries(selDay).slice().reverse();
+    el("emptyDay").style.display=ents.length?"none":"block";
+    ents.forEach(function(e){
+      var li=document.createElement("li");
+      var cls=e.note?"li-note":"li-note empty";
+      li.innerHTML='<span class="'+cls+'"></span><span class="li-amt">'+money(e.amount)+'</span><button class="del" aria-label="Delete">×</button>';
+      li.querySelector(".li-note").textContent=e.note||"Spending";
+      li.querySelector(".del").addEventListener("click",function(){
+        var w=week(); w.entries=w.entries.filter(function(x){return x.id!==e.id;}); save(); render();
+      });
+      list.appendChild(li);
+    });
+  }
+
+  function add(){
+    var n=parseAmt(amount.value); if(n<=0)return;
+    week().entries.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),day:selDay,amount:n,note:note.value.trim()});
+    save(); amount.value="";note.value="";addBtn.disabled=true;render();amount.focus();
+  }
+  amount.addEventListener("input",function(){addBtn.disabled=parseAmt(amount.value)<=0;});
+  amount.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
+  note.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
+  addBtn.addEventListener("click",add);
+  el("prev").addEventListener("click",function(){offset--;selDay=0;render();});
+  el("next").addEventListener("click",function(){if(offset<0){offset++;selDay=offset===0?todayIndex():0;render();}});
+
+  // budgets sheet
+  var sheetBg=el("sheetBg");
+  function openSheet(){
+    var rows=el("brows"); rows.innerHTML="";
+    for(var i=0;i<7;i++){(function(i){
+      var r=document.createElement("div"); r.className="brow";
+      r.innerHTML='<label>'+DAYS_FULL[i]+'</label><div class="bw"><span class="sign">$</span><input inputmode="decimal" value="'+state.budgets[i]+'" data-d="'+i+'"></div>';
+      rows.appendChild(r);
+    })(i);}
+    updateWtotal();
+    rows.querySelectorAll("input").forEach(function(inp){inp.addEventListener("input",updateWtotal);});
+    sheetBg.classList.add("open");
+  }
+  function updateWtotal(){var t=0; el("brows").querySelectorAll("input").forEach(function(inp){t+=parseAmt(inp.value);}); el("wtotalLabel").textContent=money(t);}
+  el("gear").addEventListener("click",openSheet);
+  sheetBg.addEventListener("click",function(e){if(e.target===sheetBg)sheetBg.classList.remove("open");});
+  el("bSave").addEventListener("click",function(){
+    el("brows").querySelectorAll("input").forEach(function(inp){var d=+inp.dataset.d,v=parseAmt(inp.value);state.budgets[d]=v;});
+    save(); sheetBg.classList.remove("open"); render();
+  });
+
+  // ---- backup sheet ----
+  var expBg=el("expBg"), gsMsg=el("gsMsg");
+  function allRows(){
+    var out=[];
+    Object.keys(state.weeks).forEach(function(wk){
+      (state.weeks[wk].entries||[]).forEach(function(e){
+        out.push({id:e.id, week:wk, day:DAYS_FULL[e.day], budget:state.budgets[e.day], note:e.note||"", amount:e.amount});
+      });
+    });
+    return out;
+  }
+  function showGs(){
+    var has = !!state.sheetUrl;
+    el("gsSetup").style.display = has ? "none" : "block";
+    el("gsReady").style.display = has ? "block" : "none";
+  }
+  function openBackup(){ gsMsg.textContent=""; gsMsg.className="msg"; el("gsUrl").value=state.sheetUrl||""; showGs(); sheetBg.classList.remove("open"); expBg.classList.add("open"); }
+  el("backupBtn").addEventListener("click",openBackup);
+  expBg.addEventListener("click",function(e){if(e.target===expBg)expBg.classList.remove("open");});
+
+  el("csvBtn").addEventListener("click",function(){
+    var rows=[["Day","Budget","Note","Amount","Week"]];
+    Object.keys(state.weeks).sort().forEach(function(wk){
+      for(var i=0;i<7;i++){
+        var es=state.weeks[wk].entries.filter(function(e){return e.day===i;});
+        es.forEach(function(e){rows.push([DAYS_FULL[i],state.budgets[i],e.note||"",e.amount,wk]);});
+      }
+    });
+    var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+    var blob=new Blob([csv],{type:"text/csv"});var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="spending.csv";a.click();URL.revokeObjectURL(url);
+    gsMsg.className="msg ok"; gsMsg.textContent="CSV saved to your downloads.";
+  });
+
+  el("gsSaveUrl").addEventListener("click",function(){
+    var u=(el("gsUrl").value||"").trim();
+    if(!/^https:\/\/script\.google\.com\/.+/.test(u)){ gsMsg.className="msg err"; gsMsg.textContent="That doesn't look like an Apps Script /exec link."; return; }
+    state.sheetUrl=u; save(); showGs(); gsMsg.className="msg ok"; gsMsg.textContent="Link saved.";
+  });
+  el("gsChange").addEventListener("click",function(){ state.sheetUrl=""; save(); el("gsUrl").value=""; showGs(); gsMsg.textContent=""; });
+
+  el("gsSend").addEventListener("click",function(){
+    var btn=el("gsSend"); btn.disabled=true; gsMsg.className="msg"; gsMsg.textContent="Sending…";
+    fetch(state.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rows:allRows()})})
+      .then(function(){ gsMsg.className="msg ok"; gsMsg.textContent="Sent ✓  Check your sheet's Log tab."; })
+      .catch(function(){ gsMsg.className="msg err"; gsMsg.textContent="Couldn't reach the sheet. Check the link."; })
+      .then(function(){ btn.disabled=false; });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
